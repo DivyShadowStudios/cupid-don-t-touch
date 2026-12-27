@@ -5,9 +5,10 @@ local spawnInterval = 1
 local gameOver = false
 local gameOverFont
 local score = 0
+local highScore = 0
 local difficultyTimer = 0
 local obstacleSpeed = 200
-local obstacleTypes = {{name = "standard", width = 40, height = 40, speedMultiplier = 1, color = {1, 0.2, 0.25}}, {name = "sprinter", width = 25, height = 25, speedMultiplier = 1.7, color = {1, 0.5, 0.1}}, {name = "heavy", width = 60, height = 60, speedMultiplier = 0.65, color = {0.7, 0.3, 1}}, {name = "drifter", width = 35, height = 35, speedMultiplier = 1, color = {0.1, 1, 0.2}, drifting = true}, {name = "my ex", width = 40, height = 40, speedMultiplier = 1, color = {1, 0.85, 0.1}, chaotic = true}}
+local obstacleTypes = {{name = "standard", width = 40, height = 40, speedMultiplier = 1, color = {1, 0.2, 0.25}, points = 1}, {name = "sprinter", width = 25, height = 25, speedMultiplier = 1.7, color = {1, 0.5, 0.1}, points = 2}, {name = "heavy", width = 60, height = 60, speedMultiplier = 0.65, color = {0.7, 0.3, 1}, points = 2}, {name = "drifter", width = 35, height = 35, speedMultiplier = 1, color = {0.1, 1, 0.2}, drifting = true, points = 2}, {name = "my ex", width = 40, height = 40, speedMultiplier = 1, color = {1, 0.85, 0.1}, chaotic = true, points = 3}}
 
 function love.load()
   love.graphics.setBackgroundColor(0.04, 0.05, 0.09)
@@ -19,12 +20,17 @@ function love.load()
   player.speed = 300
 
   gameOverFont = love.graphics.newFont(48)
+
+  if love.filesystem.getInfo("highscore.txt") then
+    local savedScore = love.filesystem.read("highscore.txt")
+    highScore = tonumber(savedScore) or 0
+  end
 end
 
 function spawnObstacle()
   local selectedType = obstacleTypes[love.math.random(#obstacleTypes)]
 
-  table.insert(obstacles, {x = love.math.random(0, 800 - selectedType.width), y = -selectedType.height, width = selectedType.width, height = selectedType.height, speed = obstacleSpeed * selectedType.speedMultiplier, color = selectedType.color, drifting = selectedType.drifting or false, chaotic = selectedType.chaotic or false, driftSpeed = love.math.random(80, 140) * (love.math.random(1, 2) == 1 and -1 or 1), baseSpeed = obstacleSpeed * selectedType.speedMultiplier, chaoticTimer = love.math.random(5, 15) / 10})
+  table.insert(obstacles, {x = love.math.random(0, 800 - selectedType.width), y = -selectedType.height, width = selectedType.width, height = selectedType.height, speed = obstacleSpeed * selectedType.speedMultiplier, color = selectedType.color, drifting = selectedType.drifting or false, chaotic = selectedType.chaotic or false, points = selectedType.points, driftSpeed = love.math.random(80, 140) * (love.math.random(1, 2) == 1 and -1 or 1), baseSpeed = obstacleSpeed * selectedType.speedMultiplier, chaoticTimer = love.math.random(5, 15) / 10})
 end
 
 function checkCollision(a, b)
@@ -85,7 +91,13 @@ function love.update(dt)
     end
 
     if obstacle.y > 600 then
-      score = score + 1
+      score = score + obstacle.points
+
+      if score > highScore then
+        highScore = score
+        love.filesystem.write("highscore.txt", tostring(highScore))
+      end
+
       table.remove(obstacles, i)
     end
 
@@ -163,4 +175,5 @@ function love.draw()
 
   love.graphics.setColor(1, 1, 1)
   love.graphics.print("SCORE: " .. score, 20, 20)
+  love.graphics.print("HIGH SCORE: " .. highScore, 10, 45)
 end
