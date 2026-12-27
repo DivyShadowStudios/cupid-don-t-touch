@@ -3,6 +3,7 @@ local obstacles = {}
 local particles = {}
 local spawnTimer = 0
 local spawnInterval = 1
+local trailTimer = 0
 local gameOver = false
 local gameOverFont
 local score = 0
@@ -40,6 +41,10 @@ function spawnParticles(x, y, color)
   for i = 1, 12 do
     table.insert(particles, {x = x, y = y, dx = love.math.random(-150, 150), dy = love.math.random(-150, 150), life = 0.5, maxLife = 0.5, color = color})
   end
+end
+
+function spawnTrailParticle(x, y)
+  table.insert(particles, {x = x, y = y, dx = love.math.random(-10, 10), dy = love.math.random(-10, 10), life = 0.2, maxLife = 0.2, color = {0.1, 0.9, 1}, size = 3})
 end
 
 function checkCollision(a, b)
@@ -84,6 +89,16 @@ function love.update(dt)
 
   if player.x + player.width > 800 then
     player.x = 800 - player.width
+  end
+
+  trailTimer = trailTimer - dt
+
+  if trailTimer <= 0 then
+    if love.keyboard.isDown("a", "left", "d", "right") then
+      spawnTrailParticle(player.x + player.width / 2, player.y + player.height / 2)
+
+      trailTimer = 0.04
+    end
   end
 
   for i = #obstacles, 1, -1 do
