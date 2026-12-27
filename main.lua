@@ -7,6 +7,7 @@ local gameOverFont
 local score = 0
 local difficultyTimer = 0
 local obstacleSpeed = 200
+local obstacleTypes = {{name = "standard", width = 40, height = 40, speedMultiplier = 1, color = {1, 0.2, 0.25}}, {name = "sprinter", width = 25, height = 25, speedMultiplier = 1.7, color = {1, 0.5, 0.1}}, {name = "heavy", width = 60, height = 60, speedMultiplier = 0.65, color = {0.7, 0.3, 1}}, {name = "drifter", width = 35, height = 35, speedMultiplier = 1, color = {0.1, 1, 0.2}, drifting = true}, {name = "my ex", width = 40, height = 40, speedMultiplier = 1, color = {1, 0.85, 0.1}, chaotic = true}}
 
 function love.load()
   love.graphics.setBackgroundColor(0.04, 0.05, 0.09)
@@ -21,7 +22,9 @@ function love.load()
 end
 
 function spawnObstacle()
-  table.insert(obstacles, {x = love.math.random(0, 760), y = -40, width = 40, height = 40, speed = obstacleSpeed})
+  local selectedType = obstacleTypes[love.math.random(#obstacleTypes)]
+
+  table.insert(obstacles, {x = love.math.random(0, 800 - selectedType.width), y = -selectedType.height, width = selectedType.width, height = selectedType.height, speed = obstacleSpeed * selectedType.speedMultiplier, color = selectedType.color, drifting = selectedType.drifting or false, chaotic = selectedType.chaotic or false, driftSpeed = love.math.random(80, 140) * (love.math.random(1, 2) == 1 and -1 or 1), baseSpeed = obstacleSpeed * selectedType.speedMultiplier, chaoticTimer = love.math.random(5, 15) / 10})
 end
 
 function checkCollision(a, b)
@@ -56,6 +59,30 @@ function love.update(dt)
     local obstacle = obstacles[i]
 
     obstacle.y = obstacle.y + obstacle.speed * dt
+    if obstacle.chaotic then
+      obstacle.chaoticTimer = obstacle.chaoticTimer - dt
+
+      if obstacle.chaoticTimer <= 0 then
+        local multiplier = love.math.random(5, 18) / 10
+        obstacle.speed = obstacle.baseSpeed * multiplier
+
+        obstacle.chaoticTimer = love.math.random(5, 15) / 10
+      end
+    end
+
+    if obstacle.drifting then
+      obstacle.x = obstacle.x + obstacle.driftSpeed * dt
+
+      if obstacle.x <= 0 then
+        obstacle.x = 0
+        obstacle.driftSpeed = math.abs(obstacle.driftSpeed)
+      end
+
+      if obstacle.x + obstacle.width >= 800 then
+        obstacle.x = 800 - obstacle.width
+        obstacle.driftSpeed = -math.abs(obstacle.driftSpeed)
+      end
+    end
 
     if obstacle.y > 600 then
       score = score + 1
@@ -109,6 +136,7 @@ function love.draw()
   love.graphics.setColor(1, 0.2, 0.25)
 
   for _, obstacle in ipairs(obstacles) do
+    love.graphics.setColor(unpack(obstacle.color))
     love.graphics.rectangle("fill", obstacle.x, obstacle.y, obstacle.width, obstacle.height)
   end
 
