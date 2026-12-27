@@ -1,3 +1,9 @@
+local gameCanvas
+local brightCanvas
+local blurCanvasA
+local blurCanvasB
+local brightShader
+local blurShader
 local player = {}
 local obstacles = {}
 local particles = {}
@@ -38,6 +44,39 @@ function love.load()
   hudFont = love.graphics.newFont("fonts/orbitron_font.ttf", 18)
   gameOverFont = love.graphics.newFont("fonts/orbitron_font.ttf", 42)
   newRecordFont = love.graphics.newFont("fonts/orbitron_font.ttf", 32)
+
+  gameCanvas = love.graphics.newCanvas(800, 600)
+  brightCanvas = love.graphics.newCanvas(800, 600)
+  blurCanvasA = love.graphics.newCanvas(800, 600)
+  blurCanvasB = love.graphics.newCanvas(800, 600)
+
+  brightShader = love.graphics.newShader([[
+    vec4 effect(vec4 color, Image tex, vec2 uv, vec2 screen_coords)
+    {
+      vec4 pixel = Texel(tex, uv);
+
+      float brightness = max(pixel.r, max(pixel.g, pixel.b));
+
+      if (brightness < 0.55)
+      {
+        return vec4(0.0);
+      }
+
+      return pixel;
+    }
+  ]])
+
+  blurShader = love.graphics.newShader([[
+    extern vec2 direction;
+
+    vec4 effect(vec4 color, Image tex, vec2 uv, vec2 screen_coords)
+    {
+      vec4 result = Texel(tex, uv) * 0.227027;
+
+      result += Texel(tex, uv + direction * 1.384615) * 0.316216;
+      result += Texel
+    }
+  ]])
 end
 
 function spawnObstacle()
@@ -204,6 +243,9 @@ end
 
 function love.draw()
 
+  love.graphics.setCanvas(gameCanvas)
+  love.graphics.clear(0, 0, 0, 1)
+
   if shakeTimer > 0 then
     local offsetX = love.math.random(-shakeIntensity, shakeIntensity)
     local offsetY = love.math.random(-shakeIntensity, shakeIntensity)
@@ -211,8 +253,18 @@ function love.draw()
     love.graphics.translate(offsetX, offsetY)
   end
 
-  love.graphics.setColor(0.2, 0.85, 1)
+  -- Enable additive lighting
+  love.graphics.setBlendMode("add")
 
+  -- Inner glow
+  love.graphics.setColor(0.1, 0.8, 1, 0.3)
+  love.graphics.rectangle("fill", player.x - 4, player.y - 4, player.width + 8, player.height + 8)
+
+  -- Restoring the normal blending
+  love.graphics.setBlendMode("alpha")
+
+  -- Actual player
+  love.graphics.setColor(0.1, 0.9, 1, 1)
   love.graphics.rectangle("fill", player.x, player.y, player.width, player.height)
 
   love.graphics.setColor(1, 1, 1)
@@ -303,4 +355,11 @@ function love.draw()
   end
 
   love.graphics.setColor(1, 1, 1)
+
+  -- Finish rendering to the Canvas
+  love.graphics.setCanvas()
+
+  -- Draw the completed canvas on to the screen
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(gameCanvas, 0, 0)
 end
