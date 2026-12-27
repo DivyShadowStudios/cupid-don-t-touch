@@ -10,6 +10,7 @@ local shakeDuration = 0.2
 local gameOver = false
 local gameOverFont
 local hudFont
+local newRecordFont
 local score = 0
 local highScore = 0
 local newRecordTimer = 0
@@ -36,6 +37,7 @@ function love.load()
 
   hudFont = love.graphics.newFont("fonts/orbitron_font.ttf", 18)
   gameOverFont = love.graphics.newFont("fonts/orbitron_font.ttf", 42)
+  newRecordFont = love.graphics.newFont("fonts/orbitron_font.ttf", 32)
 end
 
 function spawnObstacle()
@@ -201,7 +203,6 @@ function love.keypressed(key)
 end
 
 function love.draw()
-  love.graphics.push()
 
   if shakeTimer > 0 then
     local offsetX = love.math.random(-shakeIntensity, shakeIntensity)
@@ -272,10 +273,34 @@ function love.draw()
 
   love.graphics.setColor(1, 1, 1)
 
+  -- New Record
   if newRecordTimer > 0 then
+    local text = "NEW RECORD!"
+
+    local x = 400 - newRecordFont:getWidth(text) / 2
+
+    -- Calculate animation scale
+    local progress = math.min(1, (2 - newRecordTimer) / 0.2)
+    local scale = 0.7 + (0.3 * progress)
+
+    love.graphics.push()
+
+    -- Scale around the screen centre
+    love.graphics.translate(400, 122)
+    love.graphics.scale(scale, scale)
+    love.graphics.translate(-400, -122)
+
+    -- Announcement background
+    love.graphics.setColor(0.02, 0.04, 0.09, 0.9)
+    love.graphics.rectangle("fill", 220, 90, 360, 65, 10, 10)
+
+    -- Announcement text
+    love.graphics.setFont(newRecordFont)
     love.graphics.setColor(1, 0.85, 0.1)
-    love.graphics.print("NEW RECORD!!!", 320, 100)
+    love.graphics.print(text, x, 103)
+
+    love.graphics.pop()
   end
 
-  love.graphics.pop()
+  love.graphics.setColor(1, 1, 1)
 end
