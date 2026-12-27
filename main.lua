@@ -9,6 +9,7 @@ local shakeIntensity = 8
 local shakeDuration = 0.2
 local gameOver = false
 local gameOverFont
+local hudFont
 local score = 0
 local highScore = 0
 local newRecordTimer = 0
@@ -32,6 +33,8 @@ function love.load()
     local savedScore = love.filesystem.read("highscore.txt")
     highScore = tonumber(savedScore) or 0
   end
+
+  hudFont = love.graphics.newFont("fonts/orbitron_font.ttf", 18)
 end
 
 function spawnObstacle()
@@ -248,9 +251,22 @@ function love.draw()
     love.graphics.rectangle("fill", particle.x, particle.y, 5, 5)
   end
 
+  -- HUD BACKGROUND
+  love.graphics.setColor(0.02, 0.04, 0.09, 0.85)
+  love.graphics.rectangle("fill", 10, 10, 230, 75, 8, 8)
+
+  -- HUD Font
+  love.graphics.setFont(hudFont)
+
+  -- Current Score
+  love.graphics.setColor(0.1, 0.9, 1)
+  love.graphics.print("SCORE: " .. score, 22, 20)
+
+  -- High Score
+  love.graphics.setColor(1, 0.85, 0.1)
+  love.graphics.print("BEST: " .. highScore, 22, 48)
+
   love.graphics.setColor(1, 1, 1)
-  love.graphics.print("SCORE: " .. score, 20, 20)
-  love.graphics.print("HIGH SCORE: " .. highScore, 10, 45)
 
   if newRecordTimer > 0 then
     love.graphics.setColor(1, 0.85, 0.1)
