@@ -5,6 +5,8 @@ local spawnInterval = 1
 local gameOver = false
 local gameOverFont
 local score = 0
+local difficultyTimer = 0
+local obstacleSpeed = 200
 
 function love.load()
   love.graphics.setBackgroundColor(0.04, 0.05, 0.09)
@@ -19,7 +21,7 @@ function love.load()
 end
 
 function spawnObstacle()
-  table.insert(obstacles, {x = love.math.random(0, 760), y = -40, width = 40, height = 40, speed = 200})
+  table.insert(obstacles, {x = love.math.random(0, 760), y = -40, width = 40, height = 40, speed = obstacleSpeed})
 end
 
 function checkCollision(a, b)
@@ -63,6 +65,15 @@ function love.update(dt)
     if checkCollision(player, obstacle) then
       gameOver = true
     end
+
+    difficultyTimer = difficultyTimer + dt
+
+    if difficultyTimer >= 10 then
+      difficultyTimer = 0
+
+      obstacleSpeed = obstacleSpeed + 25
+      spawnInterval = math.max(0.35, spawnInterval - 0.1)
+    end
   end
 
   spawnTimer = spawnTimer + dt
@@ -80,6 +91,9 @@ function love.keypressed(key)
     obstacles = {}
     spawnTimer = 0
     score = 0
+    difficultyTimer = 0
+    obstacleSpeed = 200
+    spawnInterval = 1
 
     player.x = 400 - player.width / 2
   end
