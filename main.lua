@@ -35,6 +35,7 @@ function love.load()
   end
 
   hudFont = love.graphics.newFont("fonts/orbitron_font.ttf", 18)
+  gameOverFont = love.graphics.newFont("fonts/orbitron_font.ttf", 42)
 end
 
 function spawnObstacle()
@@ -221,6 +222,9 @@ function love.draw()
     love.graphics.setColor(unpack(obstacle.color))
     love.graphics.rectangle("fill", obstacle.x, obstacle.y, obstacle.width, obstacle.height)
   end
+
+  -- Game Over Font
+  love.graphics.setFont(gameOverFont)
 
   if gameOver then
     local text = "GAME OVER"
