@@ -74,7 +74,12 @@ function love.load()
       vec4 result = Texel(tex, uv) * 0.227027;
 
       result += Texel(tex, uv + direction * 1.384615) * 0.316216;
-      result += Texel
+      result += Texel(tex, uv - direction * 1.384615) * 0.316216;
+
+      result += Texel(tex, uv + direction * 3.230769) * 0.070270;
+      result += Texel(tex, uv - direction * 3.230769) * 0.070270;
+
+      return result;
     }
   ]])
 end
@@ -243,8 +248,48 @@ end
 
 function love.draw()
 
-  love.graphics.setCanvas(gameCanvas)
-  love.graphics.clear(0, 0, 0, 1)
+  -- Extract bright pixels
+  love.graphics.setCanvas(brightCanvas)
+  love.graphics.clear(0, 0, 0, 0)
+
+  love.graphics.setShader(brightShader)
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(gameCanvas, 0, 0)
+
+  -- Horizontal blur
+  love.graphics.setCanvas(blurCanvasA)
+  love.graphics.clear(0, 0, 0, 0)
+
+  blurShader:send("direction", {1 / 800, 0})
+
+  love.graphics.setShader(blurShader)
+  love.graphics.draw(brightCanvas, 0, 0)
+
+  -- Vertical blur
+
+  love.graphics.setCanvas(blurCanvasB)
+  love.graphics.clear(0, 0, 0, 0)
+
+  blurShader:send("direction", {0, 1 / 600})
+
+  love.graphics.draw(blurCanvasA, 0, 0)
+
+  -- Return to normal rendering
+  love.graphics.setCanvas()
+  love.graphics.setShader()
+
+  -- Draw original game
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(gameCanvas, 0, 0)
+
+  -- Add blurred light
+  love.graphics.setBlendMode("add")
+  love.graphics.setColor(1, 1, 1, 1)
+  love.graphics.draw(blurCanvasB, 0, 0)
+
+  -- Restore normal graphics state
+  love.graphics.setBlendMode("alpha")
+  love.graphics.setColor(1, 1, 1, 1)
 
   if shakeTimer > 0 then
     local offsetX = love.math.random(-shakeIntensity, shakeIntensity)
