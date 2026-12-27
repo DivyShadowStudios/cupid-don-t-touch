@@ -4,6 +4,9 @@ local particles = {}
 local spawnTimer = 0
 local spawnInterval = 1
 local trailTimer = 0
+local shakeTimer = 0
+local shakeIntensity = 8
+local shakeDuration = 0.2
 local gameOver = false
 local gameOverFont
 local score = 0
@@ -55,6 +58,10 @@ function checkCollision(a, b)
 end
 
 function love.update(dt)
+  if shakeTimer > 0 then
+    shakeTimer = shakeTimer - dt
+  end
+
   if gameOver then
     return
   end
@@ -151,6 +158,7 @@ function love.update(dt)
 
     if checkCollision(player, obstacle) then
       gameOver = true
+      shakeTimer = shakeDuration
     end
 
     difficultyTimer = difficultyTimer + dt
@@ -189,6 +197,15 @@ function love.keypressed(key)
 end
 
 function love.draw()
+  love.graphics.push()
+
+  if shakeTimer > 0 then
+    local offsetX = love.math.random(-shakeIntensity, shakeIntensity)
+    local offsetY = love.math.random(-shakeIntensity, shakeIntensity)
+
+    love.graphics.translate(offsetX, offsetY)
+  end
+
   love.graphics.setColor(0.2, 0.85, 1)
 
   love.graphics.rectangle("fill", player.x, player.y, player.width, player.height)
@@ -239,4 +256,6 @@ function love.draw()
     love.graphics.setColor(1, 0.85, 0.1)
     love.graphics.print("NEW RECORD!!!", 320, 100)
   end
+
+  love.graphics.pop()
 end
