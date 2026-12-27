@@ -1,5 +1,6 @@
 local player = {}
 local obstacles = {}
+local particles = {}
 local spawnTimer = 0
 local spawnInterval = 1
 local gameOver = false
@@ -35,6 +36,12 @@ function spawnObstacle()
   table.insert(obstacles, {x = love.math.random(0, 800 - selectedType.width), y = -selectedType.height, width = selectedType.width, height = selectedType.height, speed = obstacleSpeed * selectedType.speedMultiplier, color = selectedType.color, drifting = selectedType.drifting or false, chaotic = selectedType.chaotic or false, points = selectedType.points, driftSpeed = love.math.random(80, 140) * (love.math.random(1, 2) == 1 and -1 or 1), baseSpeed = obstacleSpeed * selectedType.speedMultiplier, chaoticTimer = love.math.random(5, 15) / 10})
 end
 
+function spawnParticles(x, y, color)
+  for i = 1, 12 do
+    table.insert(particles, {x = x, y = y, dx = love.math.random(-150, 150), dy = love.math.random(-150, 150), life = 0.5, maxLife = 0.5, color = color})
+  end
+end
+
 function checkCollision(a, b)
   return a.x < b.x + b.width and
   a.x + a.width > b.x and
@@ -45,6 +52,18 @@ end
 function love.update(dt)
   if gameOver then
     return
+  end
+
+  for i = #particles, 1, -1 do
+    local particle = particles[i]
+
+    particle.x = particle.x + particle.dx * dt
+    particle.y = particle.y + particle.dy * dt
+
+    particle.life = particle.life - dt
+    if particle.life <= 0 then
+      table.remove(particles, i)
+    end
   end
 
   if newRecordTimer > 0 then
@@ -109,6 +128,8 @@ function love.update(dt)
 
         love.filesystem.write("highscore.txt", tostring(highScore))
       end
+
+      spawnParticles(obstacle.x + obstacle.width / 2, obstacle.y + obstacle.height / 2, obstacle.color)
 
       table.remove(obstacles, i)
     end
@@ -185,6 +206,14 @@ function love.draw()
 
     love.graphics.setColor(0.6, 0.8, 0.9)
     love.graphics.print(restartText, restartX, 325)
+  end
+
+  for _, particle in ipairs(particles) do
+    local alpha = particle.life / particle.maxLife
+
+    love.graphics.setColor(particle.color[1], particle.color[2], particle.color[3], alpha)
+
+    love.graphics.rectangle("fill", particle.x, particle.y, 5, 5)
   end
 
   love.graphics.setColor(1, 1, 1)
