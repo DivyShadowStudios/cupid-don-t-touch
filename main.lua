@@ -6,6 +6,8 @@ local gameOver = false
 local gameOverFont
 local score = 0
 local highScore = 0
+local newRecordTimer = 0
+local newRecordCelebrationUsed = false
 local difficultyTimer = 0
 local obstacleSpeed = 200
 local obstacleTypes = {{name = "standard", width = 40, height = 40, speedMultiplier = 1, color = {1, 0.2, 0.25}, points = 1}, {name = "sprinter", width = 25, height = 25, speedMultiplier = 1.7, color = {1, 0.5, 0.1}, points = 2}, {name = "heavy", width = 60, height = 60, speedMultiplier = 0.65, color = {0.7, 0.3, 1}, points = 2}, {name = "drifter", width = 35, height = 35, speedMultiplier = 1, color = {0.1, 1, 0.2}, drifting = true, points = 2}, {name = "my ex", width = 40, height = 40, speedMultiplier = 1, color = {1, 0.85, 0.1}, chaotic = true, points = 3}}
@@ -43,6 +45,10 @@ end
 function love.update(dt)
   if gameOver then
     return
+  end
+
+  if newRecordTimer > 0 then
+    newRecordTimer = newRecordTimer - dt
   end
 
   if love.keyboard.isDown("a", "left") then
@@ -95,6 +101,12 @@ function love.update(dt)
 
       if score > highScore then
         highScore = score
+
+       if not newRecordCelebrationUsed then
+          newRecordTimer = 2
+          newRecordCelebrationUsed = true
+       end
+
         love.filesystem.write("highscore.txt", tostring(highScore))
       end
 
@@ -133,6 +145,8 @@ function love.keypressed(key)
     difficultyTimer = 0
     obstacleSpeed = 200
     spawnInterval = 1
+    newRecordTimer = 0
+    newRecordCelebrationUsed = false
 
     player.x = 400 - player.width / 2
   end
@@ -176,4 +190,9 @@ function love.draw()
   love.graphics.setColor(1, 1, 1)
   love.graphics.print("SCORE: " .. score, 20, 20)
   love.graphics.print("HIGH SCORE: " .. highScore, 10, 45)
+
+  if newRecordTimer > 0 then
+    love.graphics.setColor(1, 0.85, 0.1)
+    love.graphics.print("NEW RECORD!!!", 320, 100)
+  end
 end
